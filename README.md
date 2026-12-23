@@ -16,12 +16,19 @@ Built by [Jay Guwalani](https://github.com/JayDS22) | [LinkedIn](https://linkedi
 
 **Data flow:**
 
-```
-User Query -> FastAPI (:8000) -> LangGraph StateGraph
-  -> Intent Router (docs | issues | greeting | out_of_scope)
-  -> [Docs Agent | Issues Agent] -> MCP Tool -> Milvus (COSINE ANN search)
-  -> Self-correction (retry with broader query if empty results)
-  -> LLM Synthesizer (Groq / Ollama / OpenAI) -> SSE streamed response + citations
+```mermaid
+flowchart TD
+    q[User Query] --> api[FastAPI :8000]
+    api --> sg[LangGraph StateGraph]
+    sg --> router["Intent Router<br/>docs / issues / greeting / out_of_scope"]
+    router --> da[Docs Agent]
+    router --> ia[Issues Agent]
+    da --> mcp[MCP Tool]
+    ia --> mcp
+    mcp --> mv[Milvus<br/>COSINE ANN search]
+    mv --> sc["Self-correction<br/>retry with broader query if empty results"]
+    sc --> syn["LLM Synthesizer<br/>Groq / Ollama / OpenAI"]
+    syn --> out["SSE streamed response + citations"]
 ```
 
 ## Demo Screenshots
